@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ZENO — Your Personal Command Center</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+  <!-- ═══════════════════════════ AUTH OVERLAY ═══════════════════════════ -->
+  <div id="auth-overlay" class="auth-overlay active">
+    <div class="auth-bg-orbs">
+      <div class="orb orb1"></div>
+      <div class="orb orb2"></div>
+      <div class="orb orb3"></div>
+    </div>
+    <div class="auth-card">
+      <div class="auth-logo">
+        <span class="logo-z">Z</span>
+        <span class="logo-text">ENO</span>
+      </div>
+      <p class="auth-tagline">Your personal command center</p>
+
+      <!-- LOGIN FORM -->
+      <div id="login-form" class="auth-form active">
+        <h2 class="form-title">Welcome back</h2>
+        <div class="input-group">
+          <i class="fa fa-envelope"></i>
+          <input type="email" id="login-email" placeholder="Email address" />
+        </div>
+        <div class="input-group">
+          <i class="fa fa-lock"></i>
+          <input type="password" id="login-pass" placeholder="Password" />
+        </div>
+        <div class="auth-error" id="login-error"></div>
+        <button class="btn-auth" onclick="handleLogin()">Sign In <i class="fa fa-arrow-right"></i></button>
+        <p class="auth-switch">New here? <span onclick="switchAuth('register')">Create account</span></p>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="register-form" class="auth-form">
+        <h2 class="form-title">Create account</h2>
+        <div class="input-group">
+          <i class="fa fa-user"></i>
+          <input type="text" id="reg-name" placeholder="Full name" />
+        </div>
+        <div class="input-group">
+          <i class="fa fa-envelope"></i>
+          <input type="email" id="reg-email" placeholder="Email address" />
+        </div>
+        <div class="input-group">
+          <i class="fa fa-lock"></i>
+          <input type="password" id="reg-pass" placeholder="Password" />
+        </div>
+        <div class="auth-error" id="reg-error"></div>
+        <button class="btn-auth" onclick="handleRegister()">Create Account <i class="fa fa-arrow-right"></i></button>
+        <p class="auth-switch">Already have an account? <span onclick="switchAuth('login')">Sign in</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ MAIN APP ═══════════════════════════ -->
+  <div id="app" class="app hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-z">Z</span>
+        <span class="logo-text">ENO</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a class="nav-item active" data-page="dashboard" onclick="navigate('dashboard', this)">
+          <i class="fa fa-home"></i><span>Dashboard</span>
+        </a>
+        <a class="nav-item" data-page="tasks" onclick="navigate('tasks', this)">
+          <i class="fa fa-check-circle"></i><span>Tasks</span>
+        </a>
+        <a class="nav-item" data-page="reminders" onclick="navigate('reminders', this)">
+          <i class="fa fa-bell"></i><span>Reminders</span>
+          <span class="nav-badge" id="reminder-badge">0</span>
+        </a>
+        <a class="nav-item" data-page="music" onclick="navigate('music', this)">
+          <i class="fa fa-music"></i><span>Spotify Saves</span>
+        </a>
+        <a class="nav-item" data-page="videos" onclick="navigate('videos', this)">
+          <i class="fab fa-youtube"></i><span>Watch Later</span>
+        </a>
+        <a class="nav-item" data-page="quick" onclick="navigate('quick', this)">
+          <i class="fa fa-bolt"></i><span>Quick Links</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="user-card">
+          <div class="user-avatar" id="sidebar-avatar">Z</div>
+          <div class="user-info">
+            <p class="user-name" id="sidebar-name">User</p>
+            <p class="user-role">Personal</p>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="logout()"><i class="fa fa-sign-out-alt"></i></button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" onclick="toggleSidebar()"><i class="fa fa-bars"></i></button>
+          <div class="page-title-wrap">
+            <h1 class="page-title" id="page-title">Dashboard</h1>
+            <p class="page-date" id="page-date"></p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="clock" id="live-clock"></div>
+          <button class="notif-btn" onclick="navigate('reminders', document.querySelector('[data-page=reminders]'))">
+            <i class="fa fa-bell"></i>
+            <span class="notif-dot" id="notif-dot" style="display:none"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- PAGES -->
+      <div class="pages-container">
+
+        <!-- ──── DASHBOARD ──── -->
+        <section id="page-dashboard" class="page active">
+          <div class="dashboard-grid">
+            <div class="stat-card" style="--accent:#a78bfa">
+              <div class="stat-icon"><i class="fa fa-check-circle"></i></div>
+              <div class="stat-info">
+                <p class="stat-label">Tasks Today</p>
+                <h3 class="stat-val" id="stat-tasks">0</h3>
+              </div>
+            </div>
+            <div class="stat-card" style="--accent:#34d399">
+              <div class="stat-icon"><i class="fa fa-bell"></i></div>
+              <div class="stat-info">
+                <p class="stat-label">Reminders</p>
+                <h3 class="stat-val" id="stat-reminders">0</h3>
+              </div>
+            </div>
+            <div class="stat-card" style="--accent:#f472b6">
+              <div class="stat-icon"><i class="fa fa-music"></i></div>
+              <div class="stat-info">
+                <p class="stat-label">Saved Songs</p>
+                <h3 class="stat-val" id="stat-music">0</h3>
+              </div>
+            </div>
+            <div class="stat-card" style="--accent:#fb923c">
+              <div class="stat-icon"><i class="fab fa-youtube"></i></div>
+              <div class="stat-info">
+                <p class="stat-label">Watch Later</p>
+                <h3 class="stat-val" id="stat-videos">0</h3>
+              </div>
+            </div>
+          </div>
+
+          <div class="dash-two-col">
+            <div class="dash-widget">
+              <div class="widget-header">
+                <h3>Today's Tasks</h3>
+                <button class="btn-sm" onclick="navigate('tasks', document.querySelector('[data-page=tasks]'))">View all</button>
+              </div>
+              <ul class="dash-task-list" id="dash-task-list">
+                <li class="empty-state"><i class="fa fa-leaf"></i> No tasks yet</li>
+              </ul>
+            </div>
+            <div class="dash-widget">
+              <div class="widget-header">
+                <h3>Upcoming Reminders</h3>
+                <button class="btn-sm" onclick="navigate('reminders', document.querySelector('[data-page=reminders]'))">View all</button>
+              </div>
+              <ul class="dash-reminder-list" id="dash-reminder-list">
+                <li class="empty-state"><i class="fa fa-leaf"></i> No reminders</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="dash-widget full-width">
+            <div class="widget-header"><h3>Quick Access</h3></div>
+            <div class="quick-grid" id="dash-quick-grid">
+              <div class="empty-state full-center"><i class="fa fa-leaf"></i> No quick links yet</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ──── TASKS ──── -->
+        <section id="page-tasks" class="page">
+          <div class="section-header">
+            <div class="filter-tabs">
+              <button class="filter-tab active" onclick="filterTasks('all',this)">All</button>
+              <button class="filter-tab" onclick="filterTasks('pending',this)">Pending</button>
+              <button class="filter-tab" onclick="filterTasks('done',this)">Completed</button>
+            </div>
+            <button class="btn-add" onclick="openModal('task-modal')"><i class="fa fa-plus"></i> Add Task</button>
+          </div>
+
+          <div class="tasks-container" id="tasks-container">
+            <div class="empty-state full-center"><i class="fa fa-tasks"></i><p>No tasks yet. Add your first task!</p></div>
+          </div>
+        </section>
+
+        <!-- ──── REMINDERS ──── -->
+        <section id="page-reminders" class="page">
+          <div class="section-header">
+            <p class="section-sub">Get notified for what matters</p>
+            <button class="btn-add" onclick="openModal('reminder-modal')"><i class="fa fa-plus"></i> Add Reminder</button>
+          </div>
+          <div class="reminders-container" id="reminders-container">
+            <div class="empty-state full-center"><i class="fa fa-bell"></i><p>No reminders yet.</p></div>
+          </div>
+        </section>
+
+        <!-- ──── MUSIC ──── -->
+        <section id="page-music" class="page">
+          <div class="section-header">
+            <p class="section-sub">Your saved Spotify playlists & songs</p>
+            <button class="btn-add" onclick="openModal('music-modal')"><i class="fa fa-plus"></i> Save Song</button>
+          </div>
+          <div class="music-grid" id="music-grid">
+            <div class="empty-state full-center"><i class="fa fa-music"></i><p>No songs saved yet.</p></div>
+          </div>
+        </section>
+
+        <!-- ──── VIDEOS ──── -->
+        <section id="page-videos" class="page">
+          <div class="section-header">
+            <p class="section-sub">YouTube videos you want to watch</p>
+            <button class="btn-add" onclick="openModal('video-modal')"><i class="fa fa-plus"></i> Add Video</button>
+          </div>
+          <div class="videos-grid" id="videos-grid">
+            <div class="empty-state full-center"><i class="fab fa-youtube"></i><p>No videos saved yet.</p></div>
+          </div>
+        </section>
+
+        <!-- ──── QUICK LINKS ──── -->
+        <section id="page-quick" class="page">
+          <div class="section-header">
+            <p class="section-sub">Your frequently used links</p>
+            <button class="btn-add" onclick="openModal('quick-modal')"><i class="fa fa-plus"></i> Add Link</button>
+          </div>
+          <div class="quick-links-grid" id="quick-links-grid">
+            <div class="empty-state full-center"><i class="fa fa-link"></i><p>No links yet.</p></div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ═══════════════════════ MODALS ═══════════════════════ -->
+
+  <!-- Task Modal -->
+  <div class="modal-overlay" id="task-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add New Task</h3>
+        <button class="modal-close" onclick="closeModal('task-modal')"><i class="fa fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group"><i class="fa fa-pen"></i><input type="text" id="task-title" placeholder="Task title" /></div>
+        <div class="input-group"><i class="fa fa-align-left"></i><input type="text" id="task-desc" placeholder="Description (optional)" /></div>
+        <div class="input-row">
+          <div class="input-group">
+            <i class="fa fa-flag"></i>
+            <select id="task-priority">
+              <option value="low">Low Priority</option>
+              <option value="medium" selected>Medium Priority</option>
+              <option value="high">High Priority</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <i class="fa fa-calendar"></i>
+            <input type="date" id="task-due" />
+          </div>
+        </div>
+        <button class="btn-submit" onclick="addTask()">Add Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reminder Modal -->
+  <div class="modal-overlay" id="reminder-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add Reminder</h3>
+        <button class="modal-close" onclick="closeModal('reminder-modal')"><i class="fa fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group"><i class="fa fa-bell"></i><input type="text" id="rem-title" placeholder="Reminder title" /></div>
+        <div class="input-row">
+          <div class="input-group"><i class="fa fa-calendar"></i><input type="date" id="rem-date" /></div>
+          <div class="input-group"><i class="fa fa-clock"></i><input type="time" id="rem-time" /></div>
+        </div>
+        <div class="input-group"><i class="fa fa-sticky-note"></i><input type="text" id="rem-note" placeholder="Note (optional)" /></div>
+        <button class="btn-submit" onclick="addReminder()">Set Reminder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Music Modal -->
+  <div class="modal-overlay" id="music-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Save Song / Playlist</h3>
+        <button class="modal-close" onclick="closeModal('music-modal')"><i class="fa fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group"><i class="fa fa-music"></i><input type="text" id="music-title" placeholder="Song / Playlist title" /></div>
+        <div class="input-group"><i class="fa fa-user"></i><input type="text" id="music-artist" placeholder="Artist / Creator" /></div>
+        <div class="input-group"><i class="fa fa-link"></i><input type="url" id="music-url" placeholder="Spotify URL" /></div>
+        <div class="input-group"><i class="fa fa-image"></i><input type="url" id="music-cover" placeholder="Cover image URL (optional)" /></div>
+        <button class="btn-submit" onclick="addMusic()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Video Modal -->
+  <div class="modal-overlay" id="video-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add YouTube Video</h3>
+        <button class="modal-close" onclick="closeModal('video-modal')"><i class="fa fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group"><i class="fab fa-youtube"></i><input type="text" id="vid-title" placeholder="Video title" /></div>
+        <div class="input-group"><i class="fa fa-user"></i><input type="text" id="vid-channel" placeholder="Channel name" /></div>
+        <div class="input-group"><i class="fa fa-link"></i><input type="url" id="vid-url" placeholder="YouTube URL" /></div>
+        <button class="btn-submit" onclick="addVideo()">Add Video</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Link Modal -->
+  <div class="modal-overlay" id="quick-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add Quick Link</h3>
+        <button class="modal-close" onclick="closeModal('quick-modal')"><i class="fa fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group"><i class="fa fa-tag"></i><input type="text" id="ql-name" placeholder="Link name" /></div>
+        <div class="input-group"><i class="fa fa-link"></i><input type="url" id="ql-url" placeholder="https://..." /></div>
+        <div class="input-group">
+          <i class="fa fa-palette"></i>
+          <select id="ql-icon">
+            <option value="fa-globe">🌐 Website</option>
+            <option value="fa-github fab">GitHub</option>
+            <option value="fa-linkedin fab">LinkedIn</option>
+            <option value="fa-twitter fab">Twitter/X</option>
+            <option value="fa-book">Documentation</option>
+            <option value="fa-shopping-cart">Shopping</option>
+            <option value="fa-newspaper">News</option>
+            <option value="fa-star">Favourite</option>
+          </select>
+        </div>
+        <button class="btn-submit" onclick="addQuickLink()">Add Link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reminder Toast -->
+  <div class="reminder-toast" id="reminder-toast">
+    <div class="toast-icon"><i class="fa fa-bell"></i></div>
+    <div class="toast-content">
+      <p class="toast-title" id="toast-title">Reminder!</p>
+      <p class="toast-body" id="toast-body"></p>
+    </div>
+    <button class="toast-close" onclick="dismissToast()"><i class="fa fa-times"></i></button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
